@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تفہیم القرآن</title>
+
+<style>
+body {
+    margin:0;
+    background:#f4f7f6;
+    font-family: serif;
+}
+
+.header {
+    background:#1a5f7a;
+    color:white;
+    padding:15px;
+    text-align:center;
+}
+
+.container {
+    max-width:800px;
+    margin:auto;
+    padding:15px;
+}
+
+select {
+    width:100%;
+    padding:10px;
+    margin-bottom:20px;
+}
+
+.ayah {
+    background:white;
+    margin-bottom:15px;
+    padding:15px;
+    border-radius:10px;
+}
+
+.ar {
+    font-size:22px;
+    text-align:center;
+    margin-bottom:10px;
+}
+
+.taf {
+    background:#fff8dc;
+    padding:10px;
+    margin-top:10px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="header">
+<h2>تفہیم القرآن</h2>
+</div>
+
+<div class="container">
+
+<select id="surah"></select>
+
+<div id="content"></div>
+
+</div>
+
+<script>
+
+let DATA = [];
+
+async function loadData() {
+    try {
+        const res = await fetch('quran-data.json');
+        if(!res.ok) throw new Error("فائل نہیں ملی");
+
+        DATA = await res.json();
+
+        let sel = document.getElementById('surah');
+
+        DATA.forEach(s => {
+            sel.innerHTML += `<option value="${s.id}">${s.id} - ${s.name}</option>`;
+        });
+
+        loadSurah(1);
+
+    } catch (err) {
+        document.getElementById('content').innerHTML =
+        "<b style='color:red;'>ڈیٹا لوڈ نہیں ہو رہا</b><br>چیک کریں کہ quran-data.json اسی فولڈر میں موجود ہے۔";
+        console.error(err);
+    }
+}
+
+function loadSurah(id) {
+    let s = DATA.find(x => x.id == id);
+    let c = document.getElementById('content');
+
+    if (!s) {
+        c.innerHTML = "سورت نہیں ملی";
+        return;
+    }
+
+    let html = `<h3>${s.name}</h3>`;
+
+    s.ayahs.forEach(a => {
+        html += `
+        <div class="ayah">
+            <div class="ar">${a.ar}</div>
+            <div><b>ترجمہ:</b> ${a.ur}</div>
+            <div class="taf"><b>تفسیر:</b><br>${a.taf}</div>
+        </div>`;
+    });
+
+    c.innerHTML = html;
+}
+
+document.getElementById('surah').addEventListener('change', function() {
+    loadSurah(this.value);
+});
+
+loadData();
+
+/* ٹیسٹ کوڈ */
+fetch('quran-data.json')
+.then(r => {
+    if(!r.ok) throw new Error("Fetch failed");
+    return r.json();
+})
+.then(d => console.log("DATA OK", d))
+.catch(e => console.error("LOAD ERROR:", e));
+
+</script>
+
+</body>
+</html>
